@@ -6,16 +6,17 @@
 
 Most SEO-for-agents tools need paid API keys or OAuth connections. This pack works on any public URL, offline-friendly, with deterministic scripts your agent runs and reads — no invented metrics, ever.
 
-## What's inside (v0.3)
+## What's inside (v0.4)
 
 | Piece | What it does |
 |---|---|
 | `skills/site-audit` | Agent Skill: audit any page (title, meta, H1, canonical, robots, OG, JSON-LD, images/alt, links, word count) → 0–100 score + prioritized fixes |
 | `skills/striking-distance` | Agent Skill: analyze a Search Console CSV export — striking-distance queries (positions 8–20), CTR opportunities vs position peers, keyword cannibalization |
 | `skills/schema-forge` | Agent Skill: generate and validate schema.org JSON-LD (LocalBusiness, Article, FAQPage, Product) — required/recommended field checks the way Google does, plus value checks (dates, URLs, prices, ratings) |
+| `skills/ai-visibility` | Agent Skill: score a page's readiness to be cited by AI search — answer-first structure, facts with numbers, quotable sentences, question headings, lists/tables, FAQ, author/date signals, JSON-LD → 0–100 + prioritized fixes; URL mode also reports AI-crawler access via robots.txt / llms.txt |
 | `mcp-server/` | Zero-dependency MCP server exposing the same audit engine as an `audit_url` tool to any MCP client |
 
-On the roadmap (one new skill per week): `ai-visibility-check` (AI-crawler & llms.txt readiness), `persian-keyword-tools` (Hazm-powered keyword normalization/clustering).
+On the roadmap (one new skill per week): `persian-keyword-tools` (Hazm-powered keyword normalization/clustering).
 
 ## Use it in Claude Code
 
@@ -55,6 +56,8 @@ Then ask: **"Use audit_url on https://example.com"**.
 python3 skills/site-audit/scripts/seo_audit.py https://example.com --json
 python3 skills/striking-distance/scripts/gsc_analyze.py <gsc-export.csv>
 python3 skills/schema-forge/scripts/schema_forge.py generate --type FAQPage --spec skills/schema-forge/scripts/examples/faq.json
+python3 skills/ai-visibility/scripts/ai_visibility.py https://example.com/guide
+python3 skills/ai-visibility/scripts/ai_visibility.py skills/ai-visibility/scripts/examples/good-page.html
 ```
 
 ## Tests
@@ -65,7 +68,7 @@ python3 -m unittest discover -s tests -v
 
 Hermetic end-to-end test: serves a fixture page locally, performs the MCP handshake, calls `audit_url`, and validates the report.
 
-Each skill ships its own test suite, run from the skill's directory — e.g. `python3 -m unittest discover -s skills/schema-forge/tests -v` (24 tests: generation, validation rules, HTML extraction, CLI round-trips).
+Each skill ships its own test suite, run from the skill's directory — e.g. `python3 -m unittest discover -s skills/schema-forge/tests -v` (24 tests: generation, validation rules, HTML extraction, CLI round-trips) and `python3 -m unittest discover -s skills/ai-visibility/tests -v` (14 tests: fixture scores, quotable-sentence rules, robots.txt parsing, CLI + URL-mode round-trip).
 
 ## Principles
 
